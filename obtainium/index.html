@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Obtainium öffnen</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;color:#23344d;background:#f4fafd;margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.25rem 4rem}h1{line-height:1.2}a{color:#2f5eb4}.button{display:block;margin:1.5rem 0;padding:1rem;border-radius:.75rem;background:#2f5eb4;color:#fff;text-align:center;text-decoration:none;font-weight:600}[hidden]{display:none}</style>
+</head>
+<body><main>
+<h1 id="title">App zu Obtainium hinzufügen</h1>
+<div id="ready" hidden>
+<a class="button" id="open">In Obtainium öffnen</a>
+<p>Danach in Obtainium den Import bestätigen. Fehlt Obtainium noch auf dem Handy, zuerst <a href="https://obtainium.imranr.dev">hier installieren</a>.</p>
+</div>
+<p id="invalid">Dieser Link ist unvollständig. Bitte den ganzen Link öffnen.</p>
+<script>
+// Browsers and chats open only https links, so this page passes the app on to Obtainium.
+// The description stands after the # and never reaches a server.
+function show() {
+  let app;
+  try {
+    app = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  } catch {}
+  // Only apps of this studio, so that nobody can use the page for something else.
+  const valid = typeof app?.url === 'string' && app.url.startsWith('https://github.com/etun-studio/');
+  document.getElementById('ready').hidden = !valid;
+  document.getElementById('invalid').hidden = valid;
+  if (!valid) return;
+  document.getElementById('title').textContent = `${app.name} zu Obtainium hinzufügen`;
+  document.getElementById('open').href = `obtainium://app/${encodeURIComponent(JSON.stringify(app))}`;
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</main></body>
+</html>
