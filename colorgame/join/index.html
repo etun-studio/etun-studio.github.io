@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Corner Rivals</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Play Corner Rivals with me!">
+<meta property="og:description" content="A color duel for two to four. Tap to join.">
+<meta property="og:image" content="https://etun-studio.github.io/colorgame/preview.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.png">
+<style>
+body{font:17px/1.6 system-ui,sans-serif;color:#23344d;background:#cfeaf5;margin:0}
+main{max-width:26rem;margin:auto;padding:2.5rem 1.25rem;text-align:center}
+.icon{width:104px;height:104px;border-radius:24px}
+h1{line-height:1.2;margin:1rem 0 .5rem;font-size:1.6rem}
+button{width:100%;border:0;font:inherit;cursor:pointer}
+.button{display:block;margin:.75rem 0;padding:.9rem 1.25rem;border-radius:17px;font-weight:600;text-decoration:none;background:#fff;color:#23344d}
+.primary{background:#23344d;color:#fff}
+#code{font:700 1.8rem/1.2 ui-monospace,monospace;letter-spacing:.15em;user-select:all}
+section{margin-top:2rem}
+[hidden]{display:none!important}
+nav{margin-top:2.5rem}nav a{color:inherit;margin:0 .5rem;font-size:.95rem}
+@media (prefers-color-scheme:dark){body{background:#141e2e;color:#e8f1f8}.primary{background:#e8f1f8;color:#141e2e}.button:not(.primary){background:#26354b;color:#e8f1f8}}
+</style>
+</head>
+<body><main>
+<img class="icon" src="../icon.png" alt="">
+<h1 id="title"></h1>
+<p id="lead"></p>
+<div id="ready" hidden>
+<a class="button primary" id="open"></a>
+<section>
+<p id="install"></p>
+<a class="button" id="android" href="https://play.google.com/store/apps/details?id=studio.etun.colorgame">Google Play</a>
+<a class="button" id="ios" href="https://apps.apple.com/app/id6851743459">App Store</a>
+</section>
+<section>
+<p id="codeLabel"></p>
+<div id="code"></div>
+<button class="button" id="copy" type="button"></button>
+</section>
+</div>
+<nav><a href="../privacy.html" id="privacy"></a><a href="../legal.html" id="legal"></a></nav>
+</main>
+<script>
+// An installed app opens the link itself and nobody sees this page. It is for everyone else.
+const texts = {
+  en: {
+    match: ['You are invited to a match', 'Play Corner Rivals with your friends, each on your own phone.', 'Or enter this code in the app under “New match”, “Friends”, “Enter code”:'],
+    friend: ['Someone wants to be your friend', 'Become friends in Corner Rivals and challenge each other to a match.', 'Or enter this code in the app under “Me”, “Friends”:'],
+    rest: ['Open in the app', 'No app yet? Install it for free, then come back to this page and tap “Open in the app”.', 'This invitation is incomplete. Please open the whole link.', 'Copy', 'Copied', 'Privacy', 'Legal notice'],
+  },
+  de: {
+    match: ['Du bist zu einer Partie eingeladen', 'Spiele Corner Rivals mit deinen Freunden, jeder am eigenen Handy.', 'Oder gib diesen Code in der App unter „Neue Partie“, „Freunde“, „Code eingeben“ ein:'],
+    friend: ['Jemand möchte mit dir befreundet sein', 'Werdet Freunde in Corner Rivals und fordert euch zu einer Partie heraus.', 'Oder gib diesen Code in der App unter „Ich“, „Freunde“ ein:'],
+    rest: ['In der App öffnen', 'Noch keine App? Installiere sie kostenlos, komm dann auf diese Seite zurück und tippe auf „In der App öffnen“.', 'Diese Einladung ist unvollständig. Bitte öffne den ganzen Link.', 'Kopieren', 'Kopiert', 'Datenschutz', 'Impressum'],
+  },
+};
+const language = (navigator.languages ?? [navigator.language]).map((it) => it.slice(0, 2)).find((it) => texts[it]) ?? 'en';
+// `c` is the code of a match, `f` the one of a new friend.
+const search = new URLSearchParams(location.search);
+const key = search.has('f') ? 'f' : 'c';
+const [title, lead, codeLabel] = texts[language][key === 'f' ? 'friend' : 'match'];
+const [open, install, invalid, copy, copied, privacy, legal] = texts[language].rest;
+document.documentElement.lang = language;
+const code = (search.get(key) ?? '').toUpperCase();
+const valid = /^[2-9A-HJKMNP-TV-Z]{8}$/.test(code);
+const show = (id, text) => { document.getElementById(id).textContent = text; };
+show('title', title);
+show('lead', valid ? lead : invalid);
+show('open', open);
+show('install', install);
+show('codeLabel', codeLabel);
+show('code', code);
+show('copy', copy);
+show('privacy', privacy);
+show('legal', legal);
+document.getElementById('ready').hidden = !valid;
+document.getElementById('copy').onclick = () => navigator.clipboard.writeText(code).then(() => show('copy', copied), () => {});
+const agent = navigator.userAgent;
+const isAndroid = /Android/.test(agent);
+// An iPad calls itself a Mac, but has a touch screen.
+const isApple = /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
+document.getElementById('android').hidden = isApple;
+document.getElementById('ios').hidden = isAndroid;
+// Without the app there is nothing to open on a computer.
+document.getElementById('open').hidden = !isAndroid && !isApple;
+if (valid) document.getElementById('open').href = isAndroid
+  ? `intent://join?${key}=${code}#Intent;scheme=color-game;package=studio.etun.colorgame;end`
+  : `color-game://join?${key}=${code}`;
+</script>
+</body>
+</html>
